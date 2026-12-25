@@ -25,7 +25,7 @@ export default {
   brain: { title: '同一個\n腦袋', duoTitle: '默契\n大考驗', send: '送出', change: '改答案', mine: '你寫的是', of: (n, of) => `第 ${n} 題，共 ${of} 題`, count: (n, of) => `${n}／${of} 人寫好了`, type: '寫下你的答案', swap: '換一題', judge: '這兩個算一樣嗎？', yes: '一樣', no: '不一樣', judging: '老闆在看有沒有人寫得差不多', look: '看大螢幕', same: n => `${n} 個人跟你一樣`, alone: '只有你這樣寫', bun: n => `吃 ${n} 個包子`, none: '這題沒寫', total: n => `一共 ${n} 個包子`, blot: '塗掉', prize: n => `拿到 ${n} 籌碼`, late: '時間到了', duoYes: '默契！', duoNo: '沒對上', streak: n => `連續 ${n} 題` },
   end: { title: '打烊了', first: n => `今晚最賺的是${n}`, again: '再開一晚', wait: '謝謝光臨，等老闆決定要不要再開一晚' },
   menu: { title: '選單', rules: '這桌怎麼玩', sound: '聲音', leave: '離開', leaveSure: '真的要走？籌碼會收掉。', stop: '收掉這桌，押的籌碼退回', kick: '請出去', close: '關掉', stay: '留下來', people: '在場的人' },
-  link: { lost: '連線斷了，正在接回來', host: '大螢幕離線了。籌碼都還在，等它回來。', gone: '這個場子已經收了。', out: '你已經離開了。', back: '再進來' },
+  link: { dial: '正在連到大螢幕', slow: '網路有點慢，還在試。可以先寫好名字再敲門。', lost: '連線斷了，正在接回來', host: '大螢幕離線了。籌碼都還在，等它回來。', gone: '這個場子已經收了。', out: '你已經離開了。', back: '再進來' },
   tv: { walkIn: ['今晚有位', '敲門就開'], walkNote: '這裡不是賭場', scan: '掃我進門', code: '暗號', or: '或打開', first: '第一個進門的人是老闆', tap: '點一下畫面開聲音', full: '全螢幕', noNet: '還沒接上網路，現在只能在這台裝置自己玩。', opened: n => `${n}進來了`, came: n => `${n}回來了`, left: n => `${n}走了`, walk: g => `走，去${g}`, welcome: '歡迎，坐', boss: n => `現在${n}是老闆`, last: '最後一局', closed: '打烊', soon: '還沒開張', slips: '答案', buns: '包子', alone: '沒人跟他一樣', none: '沒有人寫', groups: n => `${n} 個人`, nobodySame: '沒有半個一樣', allSame: '全部人同一個腦袋', prize: '分籌碼', champ: '今晚最賺', rulesHead: '同一個腦袋' },
   start: { screen: '這台當大螢幕', screenNote: '電視、電腦或 iPad', phone: '這台當我的手機', solo: '自己先玩', soloNote: '跟電腦玩家一起' },
 };
