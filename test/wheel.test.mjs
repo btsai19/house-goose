@@ -5,7 +5,7 @@ import { register } from 'node:module';
 const V = new URL('../vendor/three/', import.meta.url).href;
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return{url:'${V}three.module.js',shortCircuit:true};if(s.startsWith('three/addons/'))return{url:'${V}addons/'+s.slice(13),shortCircuit:true};return n(s,c)}`));
 const T = await import('../vendor/three/three.module.js'), { buildWheel } = await import('../js/stage/wheel.js'), { WHEEL } = await import('../js/rules/roulette.js');
-const tex = () => new T.Texture(), w = buildWheel(new T.Group(), { oak: tex(), oak_r: tex(), wheel: tex() }, { brass: new T.MeshBasicMaterial(), tier: { seg: 32, coat: true, aniso: 1 } }), dt = 1 / 240;
+const tex = () => new T.Texture(), w = buildWheel(new T.Group(), { wheel: tex() }, { oak: tex(), oak_r: tex() }, { brass: new T.MeshBasicMaterial(), tier: { seg: 32, coat: true, aniso: 1 } }), dt = 1 / 240;
 test('the ball always reaches the number that was drawn, without jumping', () => {
   for (let k = 0; k < 6; k++) for (const n of WHEEL) {
     const end = w.spin(n); let p = null, v = null; w.update(0);

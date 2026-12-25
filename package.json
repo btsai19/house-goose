@@ -1,1 +1,9 @@
-{ "name": "house-goose", "private": true, "type": "module", "scripts": { "test": "node --test test/*.test.mjs" } }
+{
+  "name": "house-goose",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:net": "npx -y firebase-tools emulators:exec --only auth,database --project demo-goose \"node --test test/net/rules.net.mjs\""
+  }
+}

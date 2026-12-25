@@ -4,28 +4,16 @@
 <meta charset="utf-8">
 <title>地下鵝場</title>
 <meta name="claude:search" content="地下鵝場 (House Goose). A playable roulette table in an old underground wine cellar, shown as a real-time 3D big screen with a phone beside or below it. Drag chips onto the phone's felt, watch them fly onto the big table, then the ball is spun and a goose croupier holds up the number. Party casino game prototype, play chips only.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0705">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Serif+TC:wght@600;900&display=swap">
+<link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
-<main id="app" data-state="loading">
-  <section id="tv" aria-label="大螢幕">
-    <canvas id="view" aria-label="地下酒窖裡的輪盤桌"></canvas>
-    <p id="caption" aria-live="polite"></p>
-  </section>
-  <section id="phone" aria-label="你的手機"></section>
-  <button id="flip" type="button" hidden>手機</button>
-  <div id="door">
-    <div id="lamp" aria-hidden="true"><i></i><b></b></div>
-    <h1>地下鵝場</h1>
-    <button id="enter" type="button" disabled>開燈中</button>
-    <p>籌碼只是分數，不能買、不能換錢。</p>
-  </div>
-</main>
+<main id="app" data-state="loading"></main>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

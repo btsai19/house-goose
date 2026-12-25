@@ -10,13 +10,12 @@ void bend(inout vec3 p,inout vec3 n){if(abs(side)>.5){float a=side>0.?uWing.x:uW
  float w=smoothstep(.50,.93,p.z)*step(.12,p.x);if(w<=0.)return;vec3 o=vec3(.255,0.,.56);mat3 m=rz(uHead.x*w)*ry(uHead.y*w)*rx(uHead.z*w);p=o+m*((p-o)*vec3(1.,1.,1.+uHead.w*w));n=m*n;}`;
 
 export function buildGoose(world, A, { tier, brass }) {
-  const g = new T.Group(), u = { uHead: { value: new T.Vector4() }, uWing: { value: new T.Vector2() } }; g.position.set(-.93, 1.12, .42); g.rotation.z = -Math.PI / 2 + .18; world.add(g);
+  const g = new T.Group(), u = { uHead: { value: new T.Vector4() }, uWing: { value: new T.Vector2() } }; world.add(g);
   const patch = m => { m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BEND).replace('#include <beginnormal_vertex>', 'vec3 bp=position,bn=normal;bend(bp,bn);vec3 objectNormal=bn;').replace('#include <begin_vertex>', 'vec3 transformed=bp;'); if (m.userData.feather) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <color_fragment>', 'float fe=sin(vQ.x*150.+sin(vQ.z*70.)*1.6)*sin(vQ.z*105.+vQ.y*60.);diffuseColor.rgb*=.93+.07*fe;'), s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('vec3 transformed=bp;', 'vec3 transformed=bp;vQ=position;'); }; return m; };
   const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); depth.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BEND).replace('#include <begin_vertex>', 'vec3 bp=position,bn=vec3(0.,0.,1.);bend(bp,bn);vec3 transformed=bp;'); };
   const mats = { white: patch(Object.assign(new T.MeshPhysicalMaterial({ color: lin(.70, .66, .58), roughness: .8, sheen: tier.coat ? .4 : 0, sheenRoughness: .5, sheenColor: lin(.6, .55, .45), envMapIntensity: .3, emissive: lin(.016, .011, .007) }), { userData: { feather: true } })), orange: patch(new T.MeshStandardMaterial({ color: lin(.72, .24, .03), roughness: .34 })), black: patch(new T.MeshStandardMaterial({ color: lin(.004, .004, .005), roughness: .06, envMapIntensity: 1.6 })), band: patch(new T.MeshStandardMaterial({ color: lin(.32, .022, .022), roughness: .8 })), hat: patch(new T.MeshStandardMaterial({ color: lin(.11, .055, .028), roughness: .88 })) };
   for (const k of Object.keys(mats)) { const m = new T.Mesh(readMesh(A['geo.json']['goose_' + k]), mats[k]); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = depth; m.frustumCulled = false; g.add(m); }
 
-  const key = new T.SpotLight(lin(1, .80, .58), 5, 1.9, .30, .6, 2); key.position.set(-.55, .05, 2.0); key.target.position.set(-.90, 1.05, 1.32); world.add(key, key.target); // lamplight reaching the head
   // the paddle that announces the number, carried in the bill
   const face = canvasTexture(768, 768, (x, w, h, n = 0, c = 'green') => {
     x.fillStyle = '#b7a27c'; x.beginPath(); x.arc(384, 384, 384, 0, 7); x.fill(); x.fillStyle = { red: '#8a1f16', black: '#14110f', green: '#24563a' }[c]; x.beginPath(); x.arc(384, 384, 340, 0, 7); x.fill(); x.strokeStyle = 'rgba(233,223,200,.8)'; x.lineWidth = 7; x.beginPath(); x.arc(384, 384, 312, 0, 7); x.stroke();
@@ -29,7 +28,7 @@ export function buildGoose(world, A, { tier, brass }) {
   const st = { yaw: 0, pitch: 0, roll: 0, up: 0, wl: 0, wr: 0 }, goal = { ...st }; let show = 0, showGoal = 0, blinkAt = 2;
   const e = new T.Euler(), q = new T.Quaternion(), v = new T.Vector3();
   return {
-    group: g, state: st,
+    group: g, state: st, /** Stand somewhere else; the head snaps along. */ stand({ p, rz }) { g.position.set(...p); g.rotation.z = rz; Object.assign(st, { yaw: 0, pitch: 0, roll: 0, up: 0 }); Object.assign(goal, { yaw: 0, pitch: 0, roll: 0, up: 0, wl: 0, wr: 0 }); show = showGoal = 0; paddle.visible = false; },
     look(yaw, pitch = 0, roll = 0, up = 0) { Object.assign(goal, { yaw, pitch, roll, up }); },
     /** Turn toward a point given in room coordinates. */
     lookAt(x, y, z) { v.set(x, y, z).sub(g.position).applyAxisAngle(new T.Vector3(0, 0, 1), -g.rotation.z).sub(PIVOT); goal.yaw = clamp(Math.atan2(v.y, v.x), -1.9, 1.9); goal.pitch = clamp(Math.atan2(.42 - v.z, Math.hypot(v.x, v.y)) * .75, -.3, .8); goal.roll = 0; goal.up = 0; },

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normal, group, doubts, aliasMap, prizes } from '../js/rules/samebrain.js';
+import { SameBrain, LONGEST } from '../js/games/samebrain.js';
+import PROMPTS from '../js/text/prompts.zh-Hant.js';
+const P = [['冰箱', '蛋/雞蛋 牛奶/鮮奶 水 飲料'], ['夜市', '雞排 珍珠奶茶/珍奶 臭豆腐']];
+const mk = (n, log = [], o = {}) => { const g = new SameBrain(Array.from({ length: n }, (_, i) => ({ id: 'p' + i, chips: 1000, on: true })), e => log.push(e), { prompts: P, pick: () => 0, ...o }); g.start(); return g; };
+const run = (g, phase) => { for (let i = 0; i < 9000 && g.phase !== phase; i++) g.tick(.05); assert.equal(g.phase, phase); };
+const say = (g, ...a) => a.forEach((text, i) => text && g.action('p' + i, { type: 'answer', text }));
+
+test('answers that differ only in spacing, marks or endings count as one', () => { for (const [a, b] of [['牛奶', ' 牛 奶！'], ['一個蛋', '蛋'], ['WiFi', 'wifi'], ['臺灣啤酒', '台灣啤酒'], ['打麻將啦', '打麻將'], ['ＡＢＣ', 'abc']]) assert.equal(normal(a), normal(b), a); assert.notEqual(normal('牛奶'), normal('奶茶')); assert.ok(normal('!!!').length); });
+test('words on the prompt list with the same meaning fall together', () => { const g = group({ a: '蛋', b: '雞蛋', c: '水', d: '' }, aliasMap([['蛋', '雞蛋']])); assert.equal(g.length, 2); assert.deepEqual(g[1].ids, ['a', 'b']); });
+test('look-alikes are offered to the boss and only merge when the boss says so', () => { const a = { a: '紅茶', b: '檸檬紅茶', c: '蛋' }, g = group(a); const d = doubts(g); assert.equal(d.length, 1); assert.equal(group(a, undefined, [d[0].keys]).at(-1).ids.length, 2); assert.equal(doubts(group({ a: '狗', b: '貓' })).length, 0); });
+test('a full question: each group earns its size minus one', () => { const log = [], g = mk(4, log); run(g, 'ask'); say(g, '蛋', '雞蛋', '蛋', '水'); run(g, 'score'); assert.deepEqual([...g.players.values()].map(p => p.buns), [2, 2, 2, 0]); assert.equal(log.filter(e => e.type === 'step').length, 2); });
+test('an answer can be changed until time runs out, not after', () => { const g = mk(3); run(g, 'ask'); say(g, '水'); say(g, '蛋', '蛋'); assert.equal(g.players.get('p0').answer, '蛋'); run(g, 'reveal'); assert.equal(g.action('p0', { type: 'answer', text: '水' }).why, 'closed'); });
+test('when everyone has answered nobody sits around', () => { const g = mk(3); run(g, 'ask'); say(g, '蛋', '蛋', '水'); assert.ok(g.left <= 2.5); });
+test('someone who dropped out is not waited for', () => { const g = mk(3); run(g, 'ask'); g.players.get('p2').on = false; say(g, '蛋', '水'); assert.ok(g.left <= 2.5); });
+test('answers stay secret until the lid is lifted', () => { const g = mk(3); run(g, 'ask'); say(g, '蛋', '牛奶', '牛奶'); assert.ok(!JSON.stringify(g.pub()).includes('牛奶')); assert.equal(g.mine('p0').answer, '蛋'); run(g, 'reveal'); assert.ok(!JSON.stringify(g.pub()).includes('牛奶'), 'only the loner is out'); run(g, 'score'); assert.ok(JSON.stringify(g.pub()).includes('牛奶')); });
+test('only the boss may swap, judge or paint over', () => {
+  const g = mk(3); run(g, 'ask'); assert.equal(g.action('p1', { type: 'swap' }).ok, false); const n = g.n; assert.equal(g.action('p0', { type: 'swap' }, true).ok, true); assert.equal(g.n, n); say(g, '奶茶', '珍珠奶茶', '水'); run(g, 'judge');
+  assert.equal(g.mine('p1').pairs, undefined); assert.equal(g.mine('p0', true).pairs.length, 1); assert.equal(g.action('p1', { type: 'judge', i: 0, yes: true }).ok, false); g.action('p0', { type: 'judge', i: 0, yes: true }, true); run(g, 'score'); assert.equal(g.players.get('p0').buns, 1);
+  const key = g.steps.at(-1).items[0].key; assert.equal(g.action('p0', { type: 'blot', key }, true).ok, true); assert.equal(g.players.get('p0').buns, 0); assert.ok(!JSON.stringify(g.pub().steps.map(s => s.items.map(i => i.text))).includes('奶茶'));
+});
+test('long or empty answers are handled', () => { const g = mk(2); run(g, 'ask'); assert.equal(g.action('p0', { type: 'answer', text: '   ' }).why, 'empty'); g.action('p0', { type: 'answer', text: '長'.repeat(99) }); assert.equal([...g.players.get('p0').answer].length, LONGEST); assert.equal(g.action('p0', { type: 'answer' }).ok, false); });
+test('five questions, prizes, then over; no prompt repeats', () => { const log = [], used = [], g = mk(3, log, { prompts: PROMPTS, used, pick: n => Math.floor(Math.random() * n) }); for (let i = 0; i < 20000 && g.phase !== 'over'; i++) { if (g.phase === 'ask') say(g, '蛋', '蛋', '水'); g.tick(.05); } assert.equal(g.phase, 'over'); assert.equal(new Set(used).size, 5); assert.deepEqual([...g.players.values()].map(p => p.chips), [1250, 1250, 1120]); });
+test('prizes: ties share, two players win together', () => { assert.deepEqual(prizes({ a: 5, b: 3, c: 1 }), { a: 300, b: 200, c: 120 }); const t = prizes({ a: 5, b: 5, c: 5, d: 0 }); assert.equal(t.a, 210); assert.equal(t.d, 60); assert.deepEqual(prizes({ a: 5, b: 5 }), { a: 300, b: 300 }); });
+test('a reload brings back the same question and the answers already in', () => { const g = mk(3); run(g, 'ask'); say(g, '蛋', '水'); const s = JSON.parse(JSON.stringify(g.save())), kept = Object.fromEntries([...g.players].map(([id, p]) => [id, { answer: p.answer, buns: p.buns, got: 0, prize: 0 }])); const h = mk(3); h.load(s, kept); assert.equal(h.phase, 'ask'); assert.equal(h.prompt.ask, g.prompt.ask); assert.equal(h.players.get('p0').answer, '蛋'); assert.ok(h.left >= 12); });
+test('every prompt is usable', () => { assert.ok(PROMPTS.length >= 100); assert.equal(new Set(PROMPTS.map(p => p[0])).size, PROMPTS.length); for (const [ask, words] of PROMPTS) { assert.ok([...ask].length <= 16, ask); assert.ok(words.split(' ').length >= 7, ask); for (const w of words.split(/[ /]/)) assert.ok([...w].length <= LONGEST && w, ask + w); } });

@@ -7,9 +7,9 @@ const K = .45 / .43, TAU = Math.PI * 2, STEP = TAU / 37, s = a => a.map(([r, z])
 export const WHEEL_POS = [-.92, .03, .862];
 const TRACK = .343 * K, POCKET = .196 * K, BALL = .0125 * K, FLOOR = -.0335 * K + BALL, RIM = .020 * K + BALL;
 
-export function buildWheel(world, A, { brass, tier }) {
+export function buildWheel(world, A, C, { brass, tier }) {
   const seg = tier.seg, g = new T.Group(), rotor = new T.Group(); g.position.set(...WHEEL_POS); g.add(rotor); world.add(g);
-  const oak = A.oak.clone(); oak.repeat.set(1, 1); oak.needsUpdate = true; const rough = A.oak_r.clone(); rough.repeat.set(1, 1); rough.needsUpdate = true;
+  const oak = C.oak.clone(); oak.repeat.set(1, 1); oak.needsUpdate = true; const rough = C.oak_r.clone(); rough.repeat.set(1, 1); rough.needsUpdate = true;
   const wood = new T.MeshPhysicalMaterial({ map: oak, roughnessMap: rough, color: lin(.66, .42, .30), roughness: .5, clearcoat: tier.coat ? .7 : 0, clearcoatRoughness: .14, envMapIntensity: 1 });
   const add = (parent, geo, mat, cast) => { const m = new T.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = !!cast; parent.add(m); return m; };
   add(g, lathe(s([[.40, -.06], [.43, -.05], [.44, 0], [.437, .05], [.425, .066], [.405, .066], [.395, .055], [.388, .03], [.372, .018], [.30, -.004], [.285, -.008]]), seg * 2, { crease: 30, u: 5, v: 1.6 }), wood, true);

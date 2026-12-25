@@ -1,9 +1,10 @@
 __pycache__/
 node_modules/
-art/ph/
-art/raw/
-build/geo/
+art/ph
+art/raw
+build/geo
 .DS_Store
 .env*
 *.key
 *service-account*.json
+*.log

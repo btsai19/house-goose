@@ -21,7 +21,8 @@ def pack(name,m):
 for n in('shell','floor','props','rail','trim','body'): pack(n,json.load(open(f'{G}{n}.json')))
 g=json.load(open(G+'goose.json'))
 for k in('white','orange','black','band','hat'): pack('goose_'+k,g[k])
-json.dump(out,open(A+'geo.json','w'),separators=(',',':'))
+C=A+'../common/'; os.makedirs(C,exist_ok=True); shared={k:out.pop(k) for k in list(out) if k.startswith('goose_') or k in('rail','trim','body')}  # used in more than one room
+json.dump(shared,open(C+'geo.json','w'),separators=(',',':')); json.dump(out,open(A+'geo.json','w'),separators=(',',':'))
 # panorama
 from PIL import Image
 raw=open(G+'env.hdr','rb').read(); h=raw.index(b'\n\n')+2; e=raw.index(b'\n',h); dims=raw[h:e].split(); H,W=int(dims[1]),int(dims[3]); q=e+1; img=np.zeros((H,W,4),'u1')

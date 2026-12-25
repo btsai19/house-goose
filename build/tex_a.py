@@ -43,8 +43,8 @@ def tile(slug,out,size,val,sat,relief,k=1.0,strength=1.0,q=84):
 def nrm(slug,out,size,st):
     h=np.asarray(Image.open(f'{PH}{slug}_disp.jpg').convert('L').resize((size,size),Image.LANCZOS),'f4')/255; dy=(np.roll(h,-1,0)-np.roll(h,1,0))*st; dx=(np.roll(h,-1,1)-np.roll(h,1,1))*st; n=np.stack([-dx,dy,np.ones_like(h)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); Image.fromarray(((n*.5+.5)*255).astype('u1')).save(f'{OUT}/{out}.jpg',quality=86); print(out,os.path.getsize(f'{OUT}/{out}.jpg')//1024,'KB')
 if 'tiles' in which:
-    tile('cellarbrick','brick',2048,.85,.85,9); tile('cellarfloor','floor',2048,.40,.8,5); nrm('cellarfloor','floor_n',1024,7); tile('oak','oak',1024,.95,1,0)
-    for s,o in(('cellarfloor','floor_r'),('oak','oak_r')): Image.open(f'{PH}{s}_rough.jpg').convert('L').resize((1024,1024)).save(f'{OUT}/{o}.jpg',quality=80)
+    tile('cellarbrick','brick',2048,.85,.85,9); tile('cellarfloor','floor',2048,.40,.8,5); nrm('cellarfloor','floor_n',1024,7); tile('oak','../common/oak',1024,.95,1,0)
+    for s,o in(('cellarfloor','floor_r'),('oak','../common/oak_r')): Image.open(f'{PH}{s}_rough.jpg').convert('L').resize((1024,1024)).save(f'{OUT}/{o}.jpg',quality=80)
 if 'felt' in which:
     W,H=3072,1611; r=np.random.default_rng(3); px=W/2.86
     def fbm(s,o=5):
@@ -65,6 +65,6 @@ if 'felt' in which:
         cx,cy=r.random(2)*n; t=r.random()*3.14159; L=r.uniform(4,13); v=int(np.clip(r.normal(128,46),20,235)); 
         for ox in(0,n,2*n):
             for oy in(0,n,2*n): b=r.uniform(-.0,.0); d.line([(cx+ox-np.cos(t)*L,cy+oy-np.sin(t)*L),(cx+ox,cy+oy),(cx+ox+np.cos(t+.35)*L,cy+oy+np.sin(t+.35)*L)],fill=v,width=1)
-    im.crop((n,n,2*n,2*n)).save(OUT+'/fibre.jpg',quality=80); print('felt',os.path.getsize(OUT+'/felt.jpg')//1024,'KB fibre',os.path.getsize(OUT+'/fibre.jpg')//1024)
+    im.crop((n,n,2*n,2*n)).save(OUT+'/../common/fibre.jpg',quality=80); print('felt',os.path.getsize(OUT+'/felt.jpg')//1024,'KB fibre',os.path.getsize(OUT+'/../common/fibre.jpg')//1024)
     Image.open(TX+'wheelA.png').convert('RGBA').resize((1536,1536),Image.LANCZOS).save(OUT+'/wheel.png',optimize=True)
 json.dump({**(json.load(open(OUT+'/range.json')) if os.path.exists(OUT+'/range.json') else {}),**META},open(OUT+'/range.json','w'))

@@ -22,9 +22,31 @@ Object.assign(SPOTS, {
 });
 
 export const CHIPS = [10, 50, 100];
-export const LIMITS = { inside: 100, outside: 500 }; // most one player may leave on one spot
-export const limitFor = spot => (spot[0] === 'n' ? LIMITS.inside : LIMITS.outside);
+/** Most one player may leave on one spot. The ceiling rises as the night goes on, so nobody is out of reach late. */
+export const LIMITS = [{ inside: 100, outside: 500 }, { inside: 200, outside: 800 }, { inside: 300, outside: 1200 }];
+export const limitFor = (spot, level = 0) => LIMITS[Math.min(level, LIMITS.length - 1)][spot[0] === 'n' ? 'inside' : 'outside'];
 export const spin = source => randomInt(37, source);
+
+/** One player's betting move, applied in place. The host and the phone both use this, so a phone can show a chip before the host has answered. */
+export function play(p, m, level = 0) {
+  if (m.type === 'bet') {
+    const { spot, value } = m, limit = limitFor(String(spot), level);
+    if (!Object.hasOwn(SPOTS, spot) || !CHIPS.includes(value)) return { ok: false, why: 'what' };
+    if (p.chips < value) return { ok: false, why: 'broke' };
+    if ((p.bets[spot] ?? 0) + value > limit) return { ok: false, why: 'limit', limit };
+    p.chips -= value; p.bets[spot] = (p.bets[spot] ?? 0) + value; p.order.push({ spot, value }); p.ready = false; return { ok: true, put: [{ spot, value }] };
+  }
+  if (m.type === 'undo') {
+    const b = p.order.pop(); if (!b) return { ok: false, why: 'empty' };
+    p.chips += b.value; if (!(p.bets[b.spot] -= b.value)) delete p.bets[b.spot]; p.ready = false; return { ok: true, back: b };
+  }
+  if (m.type === 'again') { const put = p.last.filter(b => play(p, { type: 'bet', ...b }, level).ok); return put.length ? { ok: true, put } : { ok: false, why: 'broke' }; }
+  if (m.type === 'ready') { p.ready = true; return { ok: true }; }
+  return { ok: false, why: 'what' };
+}
+/** Bets as short text for the wire: "n17:50 red:100". */
+export const packBets = list => list.map(b => b.spot + ':' + b.value).join(' ');
+export const readBets = s => s ? s.split(' ').map(q => { const [spot, v] = q.split(':'); return { spot, value: +v }; }) : [];
 
 /** One player's bets { spot: amount } against a result. */
 export function settle(bets, result) {

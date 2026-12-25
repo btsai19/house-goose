@@ -56,9 +56,24 @@ export async function loadAll(base, list, onProgress) {
   }));
   return out;
 }
+const seen = new Set(), waits = new Map();
+/** The web fonts arrive in small pieces by character; this fetches whatever a text still needs. */
+export function glyphs(str) {
+  const fresh = [...new Set(str)].filter(c => !seen.has(c) && c > ' '); if (!fresh.length || !globalThis.document?.fonts) return null; const t = fresh.join(''); if (waits.has(t)) return waits.get(t);
+  const w = Promise.allSettled([document.fonts.load('900 40px "Noto Serif TC"', t), document.fonts.load('40px Iansui', t)]).then(() => { fresh.forEach(c => seen.add(c)); waits.delete(t); }); waits.set(t, w); return w;
+}
+/** A picture drawn by hand. It draws at once, and again when missing letters have arrived. */
 export function canvasTexture(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  t.redraw = (...a) => { x.clearRect(0, 0, w, h); draw(x, w, h, ...a); t.needsUpdate = true; }; return t;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; let turn = 0;
+  const paint = a => { x.clearRect(0, 0, w, h); draw(x, w, h, ...a); t.needsUpdate = true; };
+  t.redraw = (...a) => { const me = ++turn; paint(a); glyphs(JSON.stringify(a) ?? '')?.then(() => { if (me === turn) paint(a); }); }; return t;
+}
+/** Breaks a line so it fits, at any character for Chinese. Returns the lines at the biggest size that fits the box. */
+export function fitText(x, str, font, w, h, { max = 300, min = 24, lead = 1.16, lines = 3 } = {}) {
+  for (let s = max; ; s = Math.floor(s * .94)) {
+    x.font = font(s); const out = ['']; for (const c of str) { if (c === '\n') { out.push(''); continue; } const l = out.at(-1) + c; if (x.measureText(l).width > w && out.at(-1) && !'，。、！？：）」'.includes(c)) out.push(c); else out[out.length - 1] = l; }
+    if ((out.length <= lines && out.length * s * lead <= h && out.every(l => x.measureText(l).width <= w)) || s <= min) { if (out.length === 2 && !str.includes('\n') && [...out[1]].length < 3) { const all = [...str], k = Math.ceil(all.length / 2); return { size: s, lines: [all.slice(0, k).join(''), all.slice(k).join('')] }; } return { size: s, lines: out }; }
+  }
 }
 /** Keep environment reflections but drop its diffuse part, for surfaces whose light is baked. */
 export const bakedOnly = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', T.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, '')); }; return m; };

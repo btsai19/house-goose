@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RouletteTable, LOAN } from '../js/games/roulette.js';
-const mk = (n, log = []) => { const t = new RouletteTable([{ id: 'a' }, { id: 'b' }], e => log.push(e), () => n); t.start(); return t; };
+const mk = (n, log = []) => { const t = new RouletteTable([{ id: 'a' }, { id: 'b' }], e => log.push(e), { draw: () => n }); t.start(); return t; };
 const run = (t, phase) => { for (let i = 0; i < 5000 && t.phase !== phase; i++) t.tick(.05); assert.equal(t.phase, phase); };
 test('a winning straight pays 35 to 1 and returns the stake', () => { const t = mk(17); t.action('a', { type: 'bet', spot: 'n17', value: 10 }); run(t, 'pay'); assert.equal(t.players.get('a').chips, 1350); assert.equal(t.players.get('b').chips, 1000); });
 test('chips can never go below zero and limits hold', () => {
