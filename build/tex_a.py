@@ -26,7 +26,7 @@ def down(a,n): k=a.shape[0]//n; return a.reshape(n,k,n,k,-1).mean((1,3)) if k>1 
 META={}
 def light(n,rng):
     r=np.load(R+n+'.npy').astype('f4'); m=(r[...,3]>.5).astype('f4'); a=fill(np.minimum(r[...,:3],rng*4),m); a=oidn(a); META[n]=rng; return a
-which=sys.argv[1:] or ['shell','floor','props','tiles','felt','ui']
+which=sys.argv[1:] or ['shell','floor','props','tiles','felt']
 if 'shell' in which: enc(light('shell',5),5,OUT+'/shell_l.jpg',88)
 if 'floor' in which: enc(light('floor',4),4,OUT+'/floor_l.jpg',90)
 if 'props' in which:
@@ -67,8 +67,4 @@ if 'felt' in which:
             for oy in(0,n,2*n): b=r.uniform(-.0,.0); d.line([(cx+ox-np.cos(t)*L,cy+oy-np.sin(t)*L),(cx+ox,cy+oy),(cx+ox+np.cos(t+.35)*L,cy+oy+np.sin(t+.35)*L)],fill=v,width=1)
     im.crop((n,n,2*n,2*n)).save(OUT+'/fibre.jpg',quality=80); print('felt',os.path.getsize(OUT+'/felt.jpg')//1024,'KB fibre',os.path.getsize(OUT+'/fibre.jpg')//1024)
     Image.open(TX+'wheelA.png').convert('RGBA').resize((1536,1536),Image.LANCZOS).save(OUT+'/wheel.png',optimize=True)
-if 'ui' in which:
-    U=os.path.join(OUT,'..','ui'); os.makedirs(U,exist_ok=True)
-    for k in('c10','c50','c100'): Image.open(R+k+'.png').convert('RGBA').save(f'{U}/{k}.webp',quality=88)
-    for k in('board','rail'): Image.open(R+f'phone_{k}.png').convert('RGB').save(f'{U}/{k}.jpg',quality=86,optimize=True)
 json.dump({**(json.load(open(OUT+'/range.json')) if os.path.exists(OUT+'/range.json') else {}),**META},open(OUT+'/range.json','w'))
