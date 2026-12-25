@@ -1,5 +1,5 @@
 // The way in, on paper: a QR code made on this machine, the four letters, and the address.
-import qrcode from '../../vendor/qrcode/qrcode.mjs';
+import qrcode from '../../vendor/qrcode/qrcode.js';
 import text from '../text/zh-Hant.js';
 
 export function drawQR(x, url, x0, y0, size, dark = '#1a1009', light = '#fffaf0') {
